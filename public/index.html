@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Shoppy RestAPI Documentation</title>
+   <style>
+      :root {
+         --primary-color: #FF6C37;
+         --secondary-color: #1a1a2e;
+         --bg-color: #f8f9fa;
+         --card-bg: #ffffff;
+         --text-color: #333333;
+         --text-muted: #6c757d;
+         --border-color: #e9ecef;
+         --get-color: #28a745;
+         --post-color: #007bff;
+         --put-color: #ffc107;
+         --delete-color: #dc3545;
+      }
+
+      * {
+         margin: 0;
+         padding: 0;
+         box-sizing: border-box;
+      }
+
+      body {
+         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+         background-color: var(--bg-color);
+         color: var(--text-color);
+         line-height: 1.6;
+      }
+
+      .container {
+         max-width: 1200px;
+         margin: 0 auto;
+         padding: 20px;
+      }
+
+      /* Header */
+      header {
+         background: linear-gradient(135deg, var(--secondary-color) 0%, #16213e 100%);
+         color: white;
+         padding: 60px 20px;
+         text-align: center;
+      }
+
+      header h1 {
+         font-size: 2.8rem;
+         margin-bottom: 15px;
+         font-weight: 700;
+      }
+
+      header .subtitle {
+         font-size: 1.2rem;
+         opacity: 0.9;
+         max-width: 600px;
+         margin: 0 auto;
+      }
+
+      header .version-badge {
+         display: inline-block;
+         background: var(--primary-color);
+         padding: 5px 15px;
+         border-radius: 20px;
+         font-size: 0.9rem;
+         margin-top: 20px;
+      }
+
+      /* Navigation / Table of Contents */
+      .toc {
+         background: var(--card-bg);
+         border-radius: 12px;
+         padding: 30px;
+         margin: 30px 0;
+         box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .toc h2 {
+         color: var(--secondary-color);
+         margin-bottom: 20px;
+         padding-bottom: 10px;
+         border-bottom: 2px solid var(--primary-color);
+         font-size: 1.5rem;
+      }
+
+      .toc ul {
+         list-style: none;
+      }
+
+      .toc li {
+         margin: 10px 0;
+      }
+
+      .toc a {
+         color: var(--text-color);
+         text-decoration: none;
+         display: flex;
+         align-items: center;
+         padding: 10px 15px;
+         border-radius: 8px;
+         transition: all 0.3s ease;
+      }
+
+      .toc a:hover {
+         background: var(--bg-color);
+         color: var(--primary-color);
+      }
+
+      .toc .method-badge {
+         margin-right: 12px;
+         min-width: 70px;
+      }
+
+      /* Method Badges */
+      .method-badge {
+         display: inline-block;
+         padding: 4px 12px;
+         border-radius: 4px;
+         font-size: 0.75rem;
+         font-weight: 700;
+         text-transform: uppercase;
+         letter-spacing: 0.5px;
+      }
+
+      .method-get {
+         background: var(--get-color);
+         color: white;
+      }
+
+      .method-post {
+         background: var(--post-color);
+         color: white;
+      }
+
+      .method-put {
+         background: var(--put-color);
+         color: #333;
+      }
+
+      .method-delete {
+         background: var(--delete-color);
+         color: white;
+      }
+
+      /* Folder Section */
+      .folder-section {
+         margin: 40px 0;
+      }
+
+      .folder-header {
+         background: var(--secondary-color);
+         color: white;
+         padding: 20px 30px;
+         border-radius: 12px 12px 0 0;
+         display: flex;
+         align-items: center;
+      }
+
+      .folder-header svg {
+         margin-right: 12px;
+      }
+
+      .folder-header h2 {
+         font-size: 1.4rem;
+         font-weight: 600;
+      }
+
+      /* Endpoint Cards */
+      .endpoint-card {
+         background: var(--card-bg);
+         border: 1px solid var(--border-color);
+         border-top: none;
+         padding: 25px 30px;
+         transition: all 0.3s ease;
+      }
+
+      .endpoint-card:last-child {
+         border-radius: 0 0 12px 12px;
+      }
+
+      .endpoint-card:hover {
+         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .endpoint-header {
+         display: flex;
+         align-items: center;
+         flex-wrap: wrap;
+         gap: 15px;
+         margin-bottom: 15px;
+      }
+
+      .endpoint-name {
+         font-size: 1.2rem;
+         font-weight: 600;
+         color: var(--secondary-color);
+      }
+
+      .endpoint-url {
+         background: var(--bg-color);
+         padding: 12px 18px;
+         border-radius: 8px;
+         font-family: 'Consolas', 'Monaco', monospace;
+         font-size: 0.9rem;
+         color: var(--text-color);
+         overflow-x: auto;
+         border: 1px solid var(--border-color);
+      }
+
+      .endpoint-url .variable {
+         color: var(--primary-color);
+         font-weight: 600;
+      }
+
+      .endpoint-description {
+         color: var(--text-muted);
+         margin: 15px 0;
+         font-size: 0.95rem;
+      }
+
+      /* Code Blocks */
+      .code-section {
+         margin-top: 20px;
+      }
+
+      .code-section h4 {
+         font-size: 0.9rem;
+         color: var(--text-muted);
+         margin-bottom: 10px;
+         text-transform: uppercase;
+         letter-spacing: 0.5px;
+      }
+
+      pre {
+         background: #2d2d2d;
+         color: #f8f8f2;
+         padding: 20px;
+         border-radius: 8px;
+         overflow-x: auto;
+         font-family: 'Consolas', 'Monaco', monospace;
+         font-size: 0.85rem;
+         line-height: 1.5;
+      }
+
+      .json-key {
+         color: #f92672;
+      }
+
+      .json-string {
+         color: #a6e22e;
+      }
+
+      .json-number {
+         color: #ae81ff;
+      }
+
+      /* Base URL Section */
+      .base-url-section {
+         background: var(--card-bg);
+         border-radius: 12px;
+         padding: 25px 30px;
+         margin: 30px 0;
+         box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .base-url-section h3 {
+         color: var(--secondary-color);
+         margin-bottom: 15px;
+      }
+
+      .base-url-section .url-box {
+         background: var(--bg-color);
+         padding: 15px 20px;
+         border-radius: 8px;
+         font-family: 'Consolas', 'Monaco', monospace;
+         border-left: 4px solid var(--primary-color);
+      }
+
+      /* Footer */
+      footer {
+         text-align: center;
+         padding: 40px 20px;
+         color: var(--text-muted);
+         border-top: 1px solid var(--border-color);
+         margin-top: 60px;
+      }
+
+      footer p {
+         font-size: 0.9rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+         header h1 {
+            font-size: 2rem;
+         }
+
+         .endpoint-header {
+            flex-direction: column;
+            align-items: flex-start;
+         }
+
+         .toc a {
+            flex-direction: column;
+            align-items: flex-start;
+         }
+
+         .toc .method-badge {
+            margin-bottom: 5px;
+         }
+      }
+   </style>
+</head>
+
+<body>
+   <header>
+      <h1>🛒 Shoppy RestAPI</h1>
+      <p class="subtitle">Complete REST API documentation for managing your e-commerce categories and products</p>
+      <span class="version-badge">API v1.0</span>
+   </header>
+
+   <div class="container">
+      <!-- Base URL Section -->
+      <section class="base-url-section">
+         <h3>🔗 Base URL</h3>
+         <div class="url-box">
+            <strong>Environment Variable:</strong> <code>{{shoppyrestapi}}</code><br>
+            <strong>Local Development:</strong> <code>http://localhost:6000</code>
+         </div>
+      </section>
+
+      <!-- Table of Contents -->
+      <nav class="toc">
+         <h2>📑 Table of Contents</h2>
+         <ul>
+            <li>
+               <a href="#get-all-categories">
+                  <span class="method-badge method-get">GET</span>
+                  Get all categories
+               </a>
+            </li>
+            <li>
+               <a href="#get-one-category">
+                  <span class="method-badge method-get">GET</span>
+                  Get one Category
+               </a>
+            </li>
+            <li>
+               <a href="#create-category">
+                  <span class="method-badge method-post">POST</span>
+                  Create category
+               </a>
+            </li>
+            <li>
+               <a href="#update-category">
+                  <span class="method-badge method-put">PUT</span>
+                  Update category
+               </a>
+            </li>
+            <li>
+               <a href="#delete-category">
+                  <span class="method-badge method-delete">DELETE</span>
+                  Delete category
+               </a>
+            </li>
+         </ul>
+      </nav>
+
+      <!-- Category Folder -->
+      <section class="folder-section">
+         <div class="folder-header">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <h2>Category</h2>
+         </div>
+
+         <!-- GET All Categories -->
+         <article class="endpoint-card" id="get-all-categories">
+            <div class="endpoint-header">
+               <span class="method-badge method-get">GET</span>
+               <span class="endpoint-name">Get all categories</span>
+            </div>
+            <div class="endpoint-url">
+               <span class="variable">{{shoppyrestapi}}</span>/api/v1/categories
+            </div>
+            <p class="endpoint-description">
+               Retrieves a list of all available categories in the system. Use this endpoint to fetch the complete
+               category catalog for display or filtering purposes.
+            </p>
+            <div class="code-section">
+               <h4>Example Response</h4>
+               <pre>{
+  <span class="json-key">"success"</span>: <span class="json-number">true</span>,
+  <span class="json-key">"data"</span>: [
+    {
+      <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+      <span class="json-key">"name"</span>: <span class="json-string">"Electronics"</span>,
+      <span class="json-key">"description"</span>: <span class="json-string">"Electronic devices and gadgets"</span>
+    },
+    {
+      <span class="json-key">"id"</span>: <span class="json-number">2</span>,
+      <span class="json-key">"name"</span>: <span class="json-string">"Clothing"</span>,
+      <span class="json-key">"description"</span>: <span class="json-string">"Apparel and fashion items"</span>
+    }
+  ]
+}</pre>
+            </div>
+         </article>
+
+         <!-- GET One Category -->
+         <article class="endpoint-card" id="get-one-category">
+            <div class="endpoint-header">
+               <span class="method-badge method-get">GET</span>
+               <span class="endpoint-name">Get one Category</span>
+            </div>
+            <div class="endpoint-url">
+               http://localhost:6000/api/v1/categories/<strong>:id</strong>
+            </div>
+            <p class="endpoint-description">
+               Retrieves detailed information about a specific category by its unique identifier. Replace
+               <code>:id</code> with the actual category ID.
+            </p>
+            <div class="code-section">
+               <h4>Path Parameters</h4>
+               <pre>{
+  <span class="json-key">"id"</span>: <span class="json-string">"123"</span>  <span style="color: #75715e;">// Category ID (required)</span>
+}</pre>
+            </div>
+            <div class="code-section">
+               <h4>Example Response</h4>
+               <pre>{
+  <span class="json-key">"success"</span>: <span class="json-number">true</span>,
+  <span class="json-key">"data"</span>: {
+    <span class="json-key">"id"</span>: <span class="json-number">123</span>,
+    <span class="json-key">"name"</span>: <span class="json-string">"Electronics"</span>,
+    <span class="json-key">"description"</span>: <span class="json-string">"Electronic devices and gadgets"</span>,
+    <span class="json-key">"createdAt"</span>: <span class="json-string">"2024-01-15T10:30:00Z"</span>,
+    <span class="json-key">"updatedAt"</span>: <span class="json-string">"2024-01-15T10:30:00Z"</span>
+  }
+}</pre>
+            </div>
+         </article>
+
+         <!-- POST Create Category -->
+         <article class="endpoint-card" id="create-category">
+            <div class="endpoint-header">
+               <span class="method-badge method-post">POST</span>
+               <span class="endpoint-name">Create category</span>
+            </div>
+            <div class="endpoint-url">
+               http://localhost:6000/api/v1/categories/
+            </div>
+            <p class="endpoint-description">
+               Creates a new category in the system. Send the category details in the request body to add a new category
+               to the catalog.
+            </p>
+            <div class="code-section">
+               <h4>Request Body</h4>
+               <pre>{
+  <span class="json-key">"name"</span>: <span class="json-string">"New Category"</span>,
+  <span class="json-key">"description"</span>: <span class="json-string">"Description of the new category"</span>
+}</pre>
+            </div>
+            <div class="code-section">
+               <h4>Example Response</h4>
+               <pre>{
+  <span class="json-key">"success"</span>: <span class="json-number">true</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Category created successfully"</span>,
+  <span class="json-key">"data"</span>: {
+    <span class="json-key">"id"</span>: <span class="json-number">124</span>,
+    <span class="json-key">"name"</span>: <span class="json-string">"New Category"</span>,
+    <span class="json-key">"description"</span>: <span class="json-string">"Description of the new category"</span>,
+    <span class="json-key">"createdAt"</span>: <span class="json-string">"2024-01-20T14:25:00Z"</span>
+  }
+}</pre>
+            </div>
+         </article>
+
+         <!-- PUT Update Category -->
+         <article class="endpoint-card" id="update-category">
+            <div class="endpoint-header">
+               <span class="method-badge method-put">PUT</span>
+               <span class="endpoint-name">Update category</span>
+            </div>
+            <div class="endpoint-url">
+               http://localhost:6000/api/v1/categories/<strong>:id</strong>
+            </div>
+            <p class="endpoint-description">
+               Updates an existing category's information. Provide the category ID in the URL and the updated fields in
+               the request body.
+            </p>
+            <div class="code-section">
+               <h4>Path Parameters</h4>
+               <pre>{
+  <span class="json-key">"id"</span>: <span class="json-string">"123"</span>  <span style="color: #75715e;">// Category ID (required)</span>
+}</pre>
+            </div>
+            <div class="code-section">
+               <h4>Request Body</h4>
+               <pre>{
+  <span class="json-key">"name"</span>: <span class="json-string">"Updated Category Name"</span>,
+  <span class="json-key">"description"</span>: <span class="json-string">"Updated description"</span>
+}</pre>
+            </div>
+            <div class="code-section">
+               <h4>Example Response</h4>
+               <pre>{
+  <span class="json-key">"success"</span>: <span class="json-number">true</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Category updated successfully"</span>,
+  <span class="json-key">"data"</span>: {
+    <span class="json-key">"id"</span>: <span class="json-number">123</span>,
+    <span class="json-key">"name"</span>: <span class="json-string">"Updated Category Name"</span>,
+    <span class="json-key">"description"</span>: <span class="json-string">"Updated description"</span>,
+    <span class="json-key">"updatedAt"</span>: <span class="json-string">"2024-01-21T09:15:00Z"</span>
+  }
+}</pre>
+            </div>
+         </article>
+
+         <!-- DELETE Category -->
+         <article class="endpoint-card" id="delete-category">
+            <div class="endpoint-header">
+               <span class="method-badge method-delete">DELETE</span>
+               <span class="endpoint-name">Delete category</span>
+            </div>
+            <div class="endpoint-url">
+               http://localhost:6000/api/v1/categories/<strong>:id</strong>
+            </div>
+            <p class="endpoint-description">
+               Permanently removes a category from the system. This action cannot be undone. Ensure no products are
+               associated with this category before deletion.
+            </p>
+            <div class="code-section">
+               <h4>Path Parameters</h4>
+               <pre>{
+  <span class="json-key">"id"</span>: <span class="json-string">"123"</span>  <span style="color: #75715e;">// Category ID (required)</span>
+}</pre>
+            </div>
+            <div class="code-section">
+               <h4>Example Response</h4>
+               <pre>{
+  <span class="json-key">"success"</span>: <span class="json-number">true</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Category deleted successfully"</span>
+}</pre>
+            </div>
+         </article>
+      </section>
+   </div>
+
+   <footer>
+      <p>📄 Shoppy RestAPI Documentation | Generated from Postman Collection</p>
+      <p style="margin-top: 10px; font-size: 0.8rem;">Last updated: January 2025</p>
+   </footer>
+</body>
+
+</html>
